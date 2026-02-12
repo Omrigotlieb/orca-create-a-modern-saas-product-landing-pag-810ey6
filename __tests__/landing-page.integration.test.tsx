@@ -276,6 +276,26 @@ describe('Edge Cases', () => {
     });
   });
 
+  it('should ignore resubmission after successful subscription', async () => {
+    const user = userEvent.setup();
+    render(<LandingPage />);
+
+    const input = screen.getByLabelText(/email/i);
+    const button = within(screen.getByTestId('newsletter-form')).getByRole('button');
+
+    // Submit valid email
+    await user.type(input, 'user@example.com');
+    await user.click(button);
+
+    const success = screen.getByText(/thank you|subscribed/i);
+    expect(success).toBeInTheDocument();
+
+    // Try clicking submit again — should remain in success state (no-op)
+    await user.click(button);
+    expect(screen.getByText(/thank you|subscribed/i)).toBeInTheDocument();
+    expect(screen.queryByText(/please enter/i)).not.toBeInTheDocument();
+  });
+
   it('should have no broken section ID references in navigation', () => {
     render(<LandingPage />);
 
